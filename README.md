@@ -16,7 +16,13 @@ Tuxum fermasi boshqaruv tizimining namunaviy (demo) versiyasi. Barcha ismlar va 
 3-sexda ~48 000 tovuq, 1-sexda 30 000 joʻja, 4 optom xaridor, 5 yem yetkazuvchi, ombor, kassa, qarzlar.
 
 Server maʼlumot yoʻq yoki boshqa kunniki boʻlsa, uni avtomatik qaytadan yaratadi — demo har kuni toza.
-Redis ulanmaydi (fayl rejimi); Vercel'da fayllar `/tmp` ga yoziladi.
+
+- **Upstash Redis ulangan boʻlsa** (`KV_REST_API_URL`/`KV_REST_API_TOKEN` yoki `UPSTASH_REDIS_REST_URL`/`_TOKEN`):
+  kuniga bir marta barcha `ferma:*` kalitlar oʻchirilib, bugungi maʼlumot yoziladi (`ferma:demo:date`, qulf `ferma:demo:lock`).
+  Mehmon kiritgan oʻzgarishlar shu kun oxirigacha hamma uchun koʻrinadi.
+- **Redis boʻlmasa** — fayl rejimi (Vercel'da `/tmp`); har bir server nusxasi oʻz maʼlumotini yaratadi.
+
+> Demo bazasiga haqiqiy fermaning Redis'ini **hech qachon** ulamang — u kuniga bir marta tozalanadi.
 
 ## Ishga tushirish
 ```

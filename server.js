@@ -35,7 +35,55 @@ function ensureDemo() {
   if (d !== t) demoSeed.write(path.dirname(FILE));
   demoDay = t;
 }
-app.use((req, res, next) => { if (!process.env.UPSTASH_REDIS_REST_URL) try { ensureDemo(); } catch (e) { console.error('demo', e.message); } next(); });
+// Redis (Upstash) ulangan boʻlsa — namunaviy maʼlumot bazaga yoziladi: kuniga bir marta eski ferma:* kalitlar
+// oʻchirilib, bugungi maʼlumot yuklanadi. Bir vaqtda bir nechta server yuklamasligi uchun qulf (ferma:demo:lock).
+let demoP = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function loadDemoRedis(t) {
+  if ((await redis(['GET', 'ferma:demo:date'])) === t) { demoDay = t; return; }
+  if ((await redis(['SET', 'ferma:demo:lock', '1', 'NX', 'EX', '90'])) !== 'OK') {
+    for (let i = 0; i < 60; i++) { await sleep(500); if ((await redis(['GET', 'ferma:demo:date'])) === t) { demoDay = t; return; } }
+    return;
+  }
+  try {
+    const dir = path.join(require('os').tmpdir(), 'ferma-demo-seed');
+    demoSeed.write(dir);
+    const rd = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const E = rd('entries.json'), L = rd('lay.json'), S = rd('sales.json'), C = rd('contacts.json'), K = rd('kassa.json'), st = rd('stock.json');
+    const cmds = [];
+    const H = (key, obj) => { const f = Object.entries(obj).flatMap(([k, v]) => [k, JSON.stringify(v)]); for (let i = 0; i < f.length; i += 400) cmds.push(['HSET', key, ...f.slice(i, i + 400)]); };
+    for (const [m, o] of Object.entries(E)) H('ferma:e:' + m, o);
+    H('ferma:lay', L.recs); cmds.push(['SET', 'ferma:sex', JSON.stringify(L.hens)]);
+    H('ferma:sales', S.sales); H('ferma:eggprice', S.prices);
+    H('ferma:contacts', C.contacts); H('ferma:pays', C.pays);
+    cmds.push(['SET', 'ferma:stockcfg', JSON.stringify(st.cfg)]);
+    H('ferma:stockin', st.recs); H('ferma:stockcount', st.counts); H('ferma:stockout', st.outs);
+    cmds.push(['SET', 'ferma:kassa', JSON.stringify(K.cfg)]); H('ferma:kassaops', K.ops);
+    H('ferma:joja', rd('joja.json')); H('ferma:jojadead', rd('joja-dead.json'));
+    // «Bir martalik» bayroqlar — demo bazasida qayta ishlamasin
+    for (const f of ['ferma:contacts:seeded', 'ferma:stockcfg:jrcp', 'ferma:yemsync', 'ferma:joja:seeded']) cmds.push(['SET', f, '1']);
+    // Eski maʼlumot oʻchiriladi (qulfdan tashqari), keyin yangisi yoziladi — ~200 KB lik boʻlaklarda
+    const old = ((await redis(['KEYS', 'ferma:*'])) || []).filter(k => k !== 'ferma:demo:lock');
+    for (let i = 0; i < old.length; i += 200) await redis(['DEL', ...old.slice(i, i + 200)]);
+    let part = [], size = 0;
+    for (const c of cmds) {
+      const n = JSON.stringify(c).length;
+      if (part.length && size + n > 200000) { await pipeline(part); part = []; size = 0; }
+      part.push(c); size += n;
+    }
+    if (part.length) await pipeline(part);
+    await redis(['SET', 'ferma:demo:date', t]);
+    demoDay = t;
+  } finally { await redis(['DEL', 'ferma:demo:lock']); }
+}
+async function ensureDemoAny() {
+  const t = demoSeed.tashToday();
+  if (demoDay === t) return;
+  if (!(R_URL && R_TOKEN)) return ensureDemo();
+  demoP = demoP || loadDemoRedis(t).finally(() => { demoP = null; });
+  await demoP;
+}
+app.use(async (req, res, next) => { try { await ensureDemoAny(); } catch (e) { console.error('demo', e.message); } next(); });
 
 async function redis(cmd) {
   const r = await fetch(R_URL, {
