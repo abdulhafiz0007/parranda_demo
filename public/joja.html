@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8A6510">
+<meta name="robots" content="noindex">
+<title>Joʻja partiyasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<style>
+:root{--hero:#8A6510;--cout:#C08A1E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hero:#5E4609;--cout:#D9A440}}
+:root[data-theme="dark"]{--hero:#5E4609;--cout:#D9A440}
+.brand i{background:var(--hero)}
+.err{background:var(--rbg);color:var(--r);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.hero .side b{white-space:nowrap}
+.hero .side{display:grid;grid-template-columns:repeat(3,auto);gap:8px 28px}
+@media (max-width:600px){.hero .side{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .side>div:last-child{grid-column:1/-1}.dsk{display:none}}
+.list .r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list .r:last-child{border:0}
+.list .r small{display:block;color:var(--mut);font-size:12px}
+.list .r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.list .d{display:flex;justify-content:space-between;background:var(--soft);border-radius:8px;padding:6px 10px;margin-top:12px;font-size:13px;font-weight:600}
+.list .d:first-child{margin-top:0}
+.list .d span:last-child{font-variant-numeric:tabular-nums}
+.ftiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.ftiles div{background:var(--soft);border-radius:10px;padding:12px 14px;min-width:0}
+.ftiles small{display:block;font-size:12px;color:var(--mut)}
+.ftiles b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ftiles b em{font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-left:4px}
+.ftiles span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+tfoot td{font-weight:700;border-bottom:0}
+</style>
+<script type="speculationrules">{"prerender":[{"urls":["/"],"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<header class="top">
+ <div class="in">
+  <div class="brand"><i aria-hidden="true">◒</i><div>1-sex: joʻja partiyasi<small id="age">Xarajatlar hisobi</small></div></div>
+  <a class="btn ghost" href="/">← Dashboard</a>
+ </div>
+</header>
+<main>
+<div class="err" id="err" hidden></div>
+
+<section class="hero">
+ <div><small>Jami xarajat</small><div class="big" id="hTot">—</div></div>
+ <div class="side">
+  <div><small>Joʻja soni</small><b id="hN">—</b></div>
+  <div><small>Oʻlgan</small><b id="hDead">—</b></div>
+  <div><small>1 joʻjaga tushgan</small><b id="hPer">—</b></div>
+ </div>
+</section>
+
+<!-- Joʻja oʻlimi: har kuni padej va tirik qolgani (2026-12-15 dan koʻrsatiladi) -->
+<section class="card" style="margin-bottom:14px">
+ <div class="ch"><h2>Joʻja oʻlimi</h2><span class="meta" id="dN"></span></div>
+ <div class="scroll" style="max-height:340px"><table>
+  <thead><tr><th class="l">Sana</th><th>Oʻlgan, bosh</th><th class="dsk">Ulushi</th><th>Tirik qoldi</th></tr></thead>
+  <tbody id="drows"></tbody>
+ </table></div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+ <div class="ch"><h2>Isitish: solarka va propan</h2><span class="meta" id="fMeta"></span></div>
+ <div class="ftiles" id="fTiles"></div>
+ <div class="scroll" style="max-height:340px"><table>
+  <thead><tr><th class="l">Sana</th><th>Solarka, litr</th><th>Propan, soʻm</th><th class="dsk">Jami, soʻm</th></tr></thead>
+  <tbody id="fRows"></tbody><tfoot id="fFoot"></tfoot>
+ </table></div>
+ <p class="note" id="fNote" hidden></p>
+</section>
+
+<div class="grid g2">
+ <section class="card">
+  <div class="ch"><h2>Nimaga ketgan</h2><span class="meta" id="catN"></span></div>
+  <div id="cats"><div class="empty">Yuklanmoqda…</div></div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2>Barcha xarajatlar</h2><span class="meta" id="listN"></span></div>
+  <div class="list" id="list"></div>
+ </section>
+</div>
+</main>
+<script src="/common.js"></script>
+<script src="/joja.js"></script>
+<script>
+const pc=v=>(v*100).toFixed(2).replace('.',',')+'%';
+function render(L,D){
+ const today=iso(new Date()),tot=L.reduce((a,e)=>a+e.amount,0);
+ const J=L.filter(e=>e.cat==='joja'),arr=J.map(e=>e.date).sort()[0],{n,dead,alive}=jojaFlock(L,D);
+ $('age').textContent=!arr?'Xarajatlar hisobi':arr>today?dayLabel(arr)+(arr===addDays(today,1)?' (ertaga)':'')+' keladi':
+  `${Math.round((parseISO(today)-parseISO(arr))/864e5)+1} kunlik · ${dayLabel(arr)}da kelgan`;
+ $('hTot').textContent=money(tot);
+ $('hN').textContent=n?fmt(alive)+' bosh':'—';
+ $('hDead').textContent=n?fmt(dead)+(dead?' · '+pc(dead/n):''):'—';
+ $('hPer').textContent=alive>0?fmt(tot/alive)+' soʻm':'—';
+ // Oʻlim: har kun — oʻlgan, kelgan joʻjaga nisbatan ulushi, kun oxirida tirik qolgan
+ let left=n;const al={};for(const d of [...D].sort((a,b)=>a.date.localeCompare(b.date))){left-=d.dead;al[d.date]=left}
+ $('dN').textContent=D.length?`${D.length} kunda ${fmt(dead)} bosh`:'';
+ $('drows').innerHTML=D.map(d=>`<tr><td class="l">${dayLabel(d.date)}</td><td class="${d.dead?'neg':''}">${fmt(d.dead)}</td><td class="dsk">${n?pc(d.dead/n):''}</td><td>${n?fmt(al[d.date]):''}</td></tr>`).join('')
+  ||'<tr><td colspan="4" class="empty">Hali kiritilmagan</td></tr>';
+ // Isitish: jami solarka (litr) va propan (balon), kunlar boʻyicha
+ const Fu=jojaFuel(L),tl=(x,u)=>(x.est?'~':'')+fmt(x.n)+`<em>${u}</em>`;
+ $('fMeta').textContent=Fu.days?dayLabel(Fu.from)+' dan · '+Fu.days+' kun':'';
+ $('fTiles').innerHTML=`<div><small>Solarka</small><b>${tl(Fu.sol,'litr')}</b><span>${money(Fu.sol.amount)}${Fu.days?' · kuniga ~'+fmt(Fu.sol.n/Fu.days)+' litr':''}</span></div>`+
+  `<div><small>Propan</small><b>${short(Fu.pro.amount)}<em>soʻm</em></b><span>${Fu.days?'kuniga ~'+money(Fu.pro.amount/Fu.days):''}</span></div>`;
+ const FD={};for(const f of Fu.F){const o=FD[f.e.date]=FD[f.e.date]||{sol:0,pro:0,a:0,se:0,pe:0};if(f.k==='sol'){o.sol+=f.n;o.se|=f.est}else if(f.k==='pro'){o.pro+=f.e.amount}o.a+=f.e.amount}
+ $('fRows').innerHTML=Object.keys(FD).sort().reverse().map(d=>{const o=FD[d];return `<tr><td class="l">${dayLabel(d)}</td><td>${o.sol?(o.se?'~':'')+fmt(o.sol):'—'}</td><td>${o.pro?fmt(o.pro):'—'}</td><td class="dsk">${fmt(o.a)}</td></tr>`}).join('')||'<tr><td colspan="4" class="empty">Hali yoqilgʻi yozilmagan</td></tr>';
+ $('fFoot').innerHTML=Fu.F.length?`<tr><td class="l">Jami</td><td>${Fu.sol.est?'~':''}${fmt(Fu.sol.n)}</td><td>${fmt(Fu.pro.amount)}</td><td class="dsk">${fmt(Fu.sol.amount+Fu.pro.amount)}</td></tr>`:'';
+ const ne=Fu.sol.est;
+ $('fNote').hidden=!ne;$('fNote').innerHTML=ne?`<b>~</b> — taxminiy (litr yozilmagan)`:'';
+ const bc={};for(const e of L)bc[e.cat]=(bc[e.cat]||0)+e.amount;
+ const cm=Math.max(1,...Object.values(bc));
+ $('catN').textContent=money(tot);
+ $('cats').innerHTML=Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bar"><div class="t"><span>${esc(jojaCat(c))}</span><span>${fmt(v)} · ${(v/tot*100).toFixed(1).replace('.',',')}%</span></div><div class="b"><i style="width:${v/cm*100}%"></i></div></div>`).join('')||'<div class="empty">Hali xarajat kiritilmagan</div>';
+ // Roʻyxat sanalar boʻyicha guruhlanadi
+ const DT={};for(const e of L)DT[e.date]=(DT[e.date]||0)+e.amount;
+ let h='',d='';
+ for(const e of L){
+  if(e.date!==d){d=e.date;h+=`<div class="d"><span>${dayLabel(d)}</span><span>${fmt(DT[d])}</span></div>`}
+  h+=`<div class="r"><span>${esc(e.name)}<small>${esc(jojaCat(e.cat))}${e.qty?' · '+fq(e.qty)+' '+jojaUnit(e.cat):''}</small></span><b>${fmt(e.amount)}</b></div>`;
+ }
+ $('list').innerHTML=h||'<div class="empty">Xarajat yoʻq</div>';
+ $('listN').textContent=L.length+' ta yozuv';
+}
+async function load(){
+ try{const [L,D]=await Promise.all([getJoja(),getJDead()]);render(L,D);$('err').hidden=true}
+ catch(e){$('err').textContent='Maʼlumotni yuklab boʻlmadi: '+e.message;$('err').hidden=false}
+}
+onFresh(load);load();setInterval(load,60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E6B4F">
+<title>Namuna parranda fermasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+main{padding-top:18px}
+.err{background:var(--rbg);color:var(--r);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+
+/* Yuqori panel */
+.top .in{padding:10px 16px}
+.brand i{width:34px;height:34px;border-radius:10px;font-size:17px}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--hero),color-mix(in srgb,var(--hero) 72%,#0b1f16));border-radius:18px;padding:22px 24px;gap:18px 32px;align-items:stretch}
+.hero .main{min-width:0}
+.hero .big{font-size:clamp(30px,7.5vw,50px)}
+.hero .side{display:grid;grid-template-columns:repeat(3,auto);gap:0;align-self:flex-end;background:rgba(255,255,255,.1);border-radius:12px;padding:12px 4px}
+.hero .side>div{padding:0 18px;border-left:1px solid rgba(255,255,255,.16)}
+.hero .side>div:first-child{border-left:0}
+.hero .side b{font-size:19px;white-space:nowrap}
+.hero .cmp{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.hero .cmp small{display:inline;margin:0}
+
+/* KPI kartalar */
+.kpis{display:grid;gap:12px;margin-bottom:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.k{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:14px 16px;height:100%;min-height:92px}
+.k .l{white-space:nowrap;overflow:hidden;min-width:0}
+.k .v{font-size:clamp(19px,2.2vw,22px)}
+.k .sub{font-size:12px;font-weight:400;color:var(--mut);margin-top:3px;white-space:nowrap}
+.k .sub b{font-weight:600;color:inherit;font-size:inherit}
+a.k,.k[role=button]{color:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
+a.k:hover,.k[role=button]:hover{border-color:var(--mut)}
+.k[role=button]:active{transform:scale(.98)}
+.k .go{margin-left:auto;color:var(--mut);font-size:15px;line-height:1}
+
+/* Statistik plitkalar */
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.tile{background:var(--soft);border-radius:10px;padding:11px 13px;min-width:0}
+.tile span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.tile b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tile b small{font-size:12px;font-weight:500;color:var(--mut);margin-left:4px}
+.tile.hl{background:var(--gbg)}
+.tile.hl b{color:var(--g)}
+.tile.bad b{color:var(--r)}
+
+/* 30 kun */
+#d30{margin-bottom:14px}
+#d30 .note{margin:4px 0 0;font-size:14px}
+/* Sarlavha va 30 kunlik jami — chiziq bilan ajratilgan, izoh undan pastda (oldingi koʻrinish kabi) */
+#d30 .ch{padding-bottom:14px;margin-bottom:0;border-bottom:1px solid var(--line)}
+#d30 .hint30{margin:12px 0 8px}
+
+/* Jadval */
+#ctrows tr{cursor:pointer}
+#ctrows tr:hover td,#ctrows tr:focus-visible td{background:var(--soft)}
+#ctrows tr:focus-visible{outline:0}
+.s{display:none}
+#ctable thead th{position:sticky;top:0;background:var(--card);z-index:1}
+
+/* Tuxum yigʻimi: kun tanlash */
+.daypick{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.daypick select{width:auto;min-width:0;flex:0 1 auto;min-height:36px;padding:6px 10px;font-weight:600;text-overflow:ellipsis}
+.daypick button{min-height:36px;width:36px;padding:0;justify-content:center;font-size:18px;flex:none}
+.lnote{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.money .mt{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:inherit;text-decoration:none;min-width:0;box-shadow:var(--shadow)}
+.money .mt:hover{border-color:var(--mut)}
+.money .mt span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.money .mt i{font-style:normal}
+.money .mt b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money .mt b small{font-size:14px;font-weight:500;color:var(--mut);margin-left:4px}
+.money .mt>small{display:block;font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money .bad b{color:var(--r)}
+@media (max-width:600px){.money{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.money .mt:first-child{grid-column:1/-1}.money .mt{padding:12px 14px}.money .mt b{font-size:21px}}
+#layCard h2 small,.jcard h2 small{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}
+.jcard{display:block;margin-bottom:14px;color:inherit;text-decoration:none}
+.jcard:hover{border-color:var(--mut)}
+.jcard .go{font-size:20px;color:var(--mut)}
+#jTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:600px){#jTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#layCard{scroll-margin-top:70px}
+
+/* 30 kunlik trend */
+.trend{gap:10px 28px;margin:0}
+.trend h4{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.trend h4 span{font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.trend .ln{fill:none;stroke:var(--g);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.trend .pt{fill:var(--g);stroke:var(--card);stroke-width:2}
+.trend .br{fill:var(--cout)}
+.trend .tip{min-width:150px}
+.trend .ln.thin{stroke-width:1.5;opacity:.45}
+.trend .av{fill:none;stroke:var(--g);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.trend .av.d{stroke:var(--r)}
+.trend .br.lt{opacity:.55}
+.trend .lg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:4px 0 0}
+.trend .lg i{display:inline-block;width:16px;height:0;border-top:2px solid var(--g);vertical-align:middle;margin-right:5px;opacity:.5}
+.trend .lg i.b{border-top-width:3px;opacity:1}
+.trend .lg i.r{border-color:var(--r)}
+.trend .lg i.c{border:0;width:8px;height:10px;background:var(--cout);opacity:.55;border-radius:2px}
+.tsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.tsum>div{background:var(--soft);border-radius:12px;padding:12px 14px;min-width:0}
+.tsum small{display:block;font-size:12px;color:var(--mut)}
+.tsum b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.tsum b em{font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-left:4px}
+.tsum span{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--card);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tsum span.up{color:var(--g)}.tsum span.dn{color:var(--r)}
+@media (max-width:600px){.tsum b{font-size:19px}.tsum span{font-size:12px;padding:2px 6px}.tsum>div{padding:10px 12px}}
+
+/* Oylik hisobot */
+#repCard{scroll-margin-top:70px}
+/* Tuxum: kimga ketdi */
+.lsale{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lsale h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.lsale .ls{display:flex;flex-wrap:wrap;gap:8px}
+.lsale .ls span{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:14px}
+.lsale .ls b{font-variant-numeric:tabular-nums;margin-left:4px}
+.lsale .ls .t{background:var(--gbg)}
+/* Yem ombori qisqacha */
+.omh{font-size:14px;font-weight:700;margin:0}
+#omTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:600px){#omTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.tile{text-decoration:none;color:inherit;display:block}
+a.tile:hover{background:var(--line)}
+a.tile .go{margin-left:auto;font-size:15px}
+.omline{font-size:15px}
+.omline b{font-size:20px;font-variant-numeric:tabular-nums}
+.omd{margin-top:8px}
+.omd summary{cursor:pointer;color:var(--g);font-size:14px;font-weight:600;padding:4px 0;list-style-position:inside}
+.omd[open] summary{margin-bottom:4px}
+#omCard tr.grp td{background:var(--soft);font-weight:600;font-size:13px}
+#omCard tfoot td{font-weight:700;border-bottom:0}
+.rep h3{font-size:14px;font-weight:700;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.rep .tiles{margin-bottom:0}
+/* Hisob varaqasi: kirim, chiqim, sof foyda */
+.pl tr.sec td{padding:16px 10px 6px;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.pl tr.sec:first-child td{padding-top:4px}
+.pl tr.sec .dot{margin-right:7px;vertical-align:0}
+.pl tr.it td.l{padding-left:22px}
+.pl td small{font-size:12px;color:var(--mut);margin-left:4px}
+.pl td .c{display:block;font-size:12px;color:var(--mut);white-space:normal}
+.pl td .e{color:var(--mut)}
+.pl .nw{white-space:nowrap}
+.pl tr.sub td{font-weight:700;background:var(--soft)}
+.pl tr.net td{font-weight:800;font-size:17px;background:var(--gbg);border-bottom:0;padding-top:12px;padding-bottom:12px}
+.pl tr.net.bad td{background:var(--rbg)}
+.pl tr.x td{font-size:13px;color:var(--mut);border-bottom:0;padding-top:7px;padding-bottom:0}
+.pl tr.x td:last-child{color:var(--ink);font-weight:600}
+.pl tr.net+tr.x td{padding-top:12px}
+.pl td .mob{display:none}
+@media (max-width:600px){.pl .dsk{display:none}.pl td .mob{display:block}.pl tr.it td.l{padding-left:14px}.pl tr.net td{font-size:16px}}
+#rmRows tr[data-m]{cursor:pointer}
+#rmRows tr[data-m]:hover td,#rmRows tr[data-m]:focus-visible td{background:var(--soft)}
+#rmRows tr[data-m]:focus-visible{outline:0}
+#rmRows td:last-child::after{content:' ›';color:var(--mut)}
+@media (max-width:600px){#repCard .dsk{display:none}#rmRows td:nth-child(4)::after{content:' ›';color:var(--mut)}#rmRows td:last-child::after{content:none}}
+tfoot td{font-weight:700;border-bottom:0}
+.k .sub .wait{color:var(--mut)}
+.k .nd{color:var(--mut);font-weight:500}
+.hero .side b.nd{font-size:15px;font-weight:500;opacity:.8}
+
+
+@media (max-width:860px){
+ .g32{grid-template-columns:minmax(0,1fr)}
+ .hero .side{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .hero .side>div{padding:0 12px}
+}
+@media (max-width:600px){
+ main{padding:12px 12px 40px}
+ .top .in{padding:8px 12px}
+ .brand{font-size:15px}
+ .hero{padding:18px 16px;border-radius:16px;margin-bottom:12px}
+ .hero .side{padding:10px 0}
+ .hero .side>div{padding:0 10px}
+ .hero .side small{font-size:11px}
+ .hero .side b{font-size:15px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+ .k{padding:12px 13px}
+ .k .l{font-size:12px}
+ .grid{gap:12px;margin-bottom:12px}
+ .card{padding:14px;border-radius:14px}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tiles .wide{grid-column:1/-1}
+ .tile b{font-size:17px}
+ .f-full{display:none}.s{display:inline}
+ table{font-size:13px}
+ th,td{padding:7px 6px}
+}
+@media (max-width:360px){
+ .hero .side{grid-template-columns:1fr;gap:8px;padding:12px}
+ .hero .side>div{border-left:0;padding:0;display:flex;justify-content:space-between;align-items:baseline}
+}
+</style>
+<!-- Tez oʻtish: bogʻlangan sahifalar oldindan yuklab qoʻyiladi (Chrome/Edge), bosilganda darhol ochiladi -->
+<script type="speculationrules">{"prerender":[{"urls":["/joja"],"eagerness":"eager"},{"urls":["/ombor","/hamkorlar","/kassa"],"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<header class="top">
+ <div class="in">
+  <div class="brand"><i aria-hidden="true">◐</i><div>Namuna parranda fermasi<small id="date"></small></div></div>
+  <a class="btn ghost" href="/admin">Admin</a>
+ </div>
+</header>
+<main>
+<div class="err" id="err" role="alert" hidden></div>
+
+
+<section class="hero">
+ <div class="main"><small id="hLbl">Shu oy sof foyda</small><div class="big" id="hNet">–</div><div class="cmp" id="hDelta"></div></div>
+ <div class="side">
+  <div><small>Oylik kirim</small><b id="hIn">–</b></div>
+  <div><small>Oylik chiqim</small><b id="hOut">–</b></div>
+  <div><small id="hTodayL">Bugungi sof</small><b id="hToday">–</b></div>
+ </div>
+</section>
+
+<!-- Pul holati: kassa va qarzlar — birinchi ekranda (batafsil /kassa, /hamkorlar) -->
+<section class="money" id="money" hidden>
+ <a class="mt" href="/kassa"><span>Kassada <i>→</i></span><b id="mKas">—</b><small id="mKasT"></small></a>
+ <a class="mt" href="/hamkorlar?k=buyer"><span>Xaridorlar bizga qarz <i>→</i></span><b id="mDue">—</b><small id="mDueT"></small></a>
+ <a class="mt" href="/hamkorlar?k=supplier"><span>Bizning qarzimiz <i>→</i></span><b id="mOwe">—</b><small id="mOweT"></small></a>
+</section>
+<section class="kpis" id="kpis"></section>
+<div class="hint" id="estnote" hidden style="margin:0 0 14px"></div>
+<div class="hint" id="empty" hidden style="margin-bottom:14px">Hali kirim-chiqim yozuvlari yoʻq. Admin panelda har kuni kiritib boring — bu yerda tahlil avtomatik chiqadi.</div>
+
+<a class="card jcard" id="jCard" href="/joja" hidden>
+ <div class="ch"><h2>1-sex: joʻja partiyasi<small id="jAge"></small></h2><span class="go" aria-hidden="true">→</span></div>
+ <div class="tiles" id="jTiles" style="margin:0"></div>
+</a>
+
+<section class="card" id="layCard" style="margin-bottom:14px">
+ <div class="ch">
+  <h2>3-sex: tovuqlar<small id="lAge"></small></h2>
+  <div class="daypick">
+   <button class="ghost" id="lprev" aria-label="Oldingi kun">‹</button>
+   <select id="lday" aria-label="Kunni tanlash"></select>
+   <button class="ghost" id="lnext" aria-label="Keyingi kun">›</button>
+  </div>
+ </div>
+ <p class="lnote" id="lnote" hidden></p>
+ <div class="tiles" id="ltiles" style="margin-bottom:0"><div class="empty wide">Yuklanmoqda…</div></div>
+ <div class="lsale" id="lsale" hidden></div>
+</section>
+
+<section class="card" id="omCard" style="margin-bottom:14px" hidden>
+ <div class="ch">
+  <h2>Yem chiqimi</h2>
+  <div class="daypick">
+   <button class="ghost" id="omPrev" aria-label="Oldingi kun">‹</button>
+   <select id="omDay" aria-label="Kunni tanlash"></select>
+   <button class="ghost" id="omNext" aria-label="Keyingi kun">›</button>
+  </div>
+ </div>
+ <p class="lnote" id="omNote" hidden></p>
+ <div class="tiles" id="omTiles"></div>
+ <div id="omOutD">
+  <div class="scroll"><table><thead><tr><th class="l">Mahsulot</th><th>kg</th><th>Narxi</th><th>Summa, soʻm</th></tr></thead><tbody id="omOutRows"></tbody><tfoot id="omOutFoot"></tfoot></table></div>
+ </div>
+ <p class="note" style="margin-top:12px"><a href="/ombor">Yem ombori →</a></p>
+</section>
+
+<section class="card" id="trendCard" style="margin-bottom:14px">
+ <div class="ch"><h2>Oxirgi 30 kun: tuxum berish va oʻlim</h2></div>
+ <div class="tsum" id="tSum"></div>
+ <div class="grid g2 trend">
+  <div><h4>Tuxum berish, %<span id="tPct"></span></h4><div class="chart" id="cPct"></div></div>
+  <div><h4>Oʻlgan tovuqlar, bosh/kun<span id="tDead"></span></h4><div class="chart" id="cDead"></div></div>
+ </div>
+ <p class="note" id="tNote"></p>
+</section>
+
+<section class="card rep" id="repCard" style="margin-bottom:14px">
+ <div class="ch"><h2>Oylar bo'yicha malumot</h2></div>
+ <div class="scroll"><table>
+  <thead><tr><th class="l">Oy</th><th>Kirim</th><th>Chiqim</th><th>Sof foyda</th><th class="dsk">Sotilgan tuxum, klitka</th><th class="dsk">Tuxum berish</th><th class="dsk">Oʻlgan</th></tr></thead>
+  <tbody id="rmRows"><tr><td colspan="7" class="empty">Yuklanmoqda…</td></tr></tbody>
+ </table></div>
+</section>
+
+<section class="card" id="d30">
+ <div class="ch" style="display:block"><h2>Oxirgi 30 kunda kirim va chiqim</h2><p class="note" id="c30"></p></div>
+ <div class="scroll" id="ctable"><table><thead><tr><th class="l">Sana</th><th>Kirim</th><th>Chiqim</th><th>Sof foyda</th></tr></thead><tbody id="ctrows"></tbody></table></div>
+</section>
+</main>
+
+<dialog class="lst" id="dlg" aria-labelledby="dlgT">
+ <div class="md">
+  <div class="md-h"><div><small id="dlgT"></small><div class="tot" id="dlgTot"></div></div><button class="md-x" id="dlgX" aria-label="Yopish">×</button></div>
+  <div class="md-b" id="dlgB" tabindex="-1"></div>
+  <div class="md-f" id="dlgF"></div>
+ </div>
+</dialog>
+
+<script src="common.js"></script>
+<script>
+let E=[],LAY=null,FX=null,ST=null,CT=null,KS=null,SALES=[],EFROM='',SD='';
+function setDate(){const d=new Date();$('date').textContent=`${d.getDate()}-${MO[d.getMonth()]}, ${WD[d.getDay()]}`}
+setDate();setInterval(setDate,60000);
+const U='<small>soʻm</small>';
+const kpi=([l,v,act,sub])=>{
+ const link=act&&act[0]==='#',t=link?'a':'div';
+ const attr=!act?'':link?` href="${act}"`:` role="button" tabindex="0" data-dlg="${act}"`;
+ return `<${t} class="card k"${attr}><div class="l">${l}${act&&!link?'<span class="go" aria-hidden="true">›</span>':''}</div><div class="v">${v}${sub?`<div class="sub">${sub}</div>`:''}</div></${t}>`;
+};
+// Keng ekranda toʻliq son, telefonda qisqa (mln)
+const dual=n=>`<span class="f-full">${fmt(n)}</span><span class="s">${short(n)}</span>`;
+const tile=(l,v,cls='')=>`<div class="tile ${cls}"><span>${l}</span><b>${v}</b></div>`;
+const dayFull=s=>dayLabel(s)+', '+WD[parseISO(s).getDay()];
+
+/* ---------- Kirim-chiqim ---------- */
+function actual(){
+ const now=new Date(),today=iso(now),mk=ym(today),dn=now.getDate(),pmk=prevYm(mk);
+ const fx=fixedCosts(E,today);
+ const S=periodStats(E,mk,dn,fx),PS=periodStats(E,pmk,Math.min(dn,daysIn(pmk)),fx);
+ // Har doim bugungi kun koʻrsatiladi. Hali hech narsa kiritilmagan boʻlsa — 0 emas, "hali kiritilmagan"
+ const sd=today,T=dayStats(E,sd,fx),dw='Bugungi',has=E.some(e=>e.date===today);
+ const nd='<span class="nd">—</span>',ndSub='<span class="wait">hali kiritilmagan</span>';
+ const net=S.in-S.out,pnet=PS.in-PS.out;
+ FX=fx;SD=sd;
+
+ $('hLbl').textContent=`Shu oy sof foyda · ${MO[now.getMonth()]} 1–${dn}`;
+ $('hNet').textContent=money(net);
+ $('hIn').textContent=short(S.in);$('hOut').textContent=short(S.out);$('hToday').textContent=has?short(T.in-T.out):'kiritilmagan';$('hToday').classList.toggle('nd',!has);$('hTodayL').textContent=dw+' sof';
+ if(PS.L.length){
+  const d=net-pnet;
+  $('hDelta').innerHTML=`<span class="delta">${d>=0?'▲':'▼'} ${short(Math.abs(d))} soʻm</span><small style="opacity:.85">oʻtgan oyning shu davriga nisbatan (${short(pnet)})</small>`;
+ }else $('hDelta').innerHTML='';
+
+ // Shu oy sotilgan tuxum (oddiy + siniq, klitka) va 1 klitkaning tannarxi (shu oy chiqimi ÷ sotilgan klitka)
+ const kl=S.L.reduce((a,e)=>a+((e.cat==='tuxum'||e.cat==='siniq')&&e.qty?e.qty:0),0);
+ const sk=S.L.reduce((a,e)=>a+(e.cat==='siniq'&&e.qty?e.qty:0),0);
+ $('kpis').innerHTML=[
+  ['<i class="dot d-in"></i>'+dw+' kirim',has?short(T.in)+U:nd,'in',has?'':ndSub],
+  ['<i class="dot d-out"></i>'+dw+' chiqim',has?short(T.out)+U:nd,'out',has?'':ndSub],
+  ['Oʻrtacha kunlik sof',`<span class="${net<0?'neg':'pos'}">${short(net/dn)}</span>${U}`],
+  ['Oʻrtacha kunlik chiqim',short(S.out/dn)+U],
+  ['Shu oy sotilgan tuxum',fmt(kl)+'<small>klitka</small>','egg'],
+  ['1 klitka tannarxi',kl?fmt(S.out/kl)+U:'—']
+ ].map(kpi).join('');
+ if(S.est.length){
+  $('estnote').innerHTML=`<b>${monthName(mk)}</b> uchun ${S.est.map(c=>catName(c).toLowerCase()).join(', ')} hali kiritilmagan — hisobda oʻtgan oy summasi <b>taxminiy</b> olindi. Toʻlov kiritilgach aniq summaga almashadi.`;
+  $('estnote').hidden=false;
+ }else $('estnote').hidden=true;
+
+ const days30=[];
+ for(let i=29;i>=0;i--)days30.push(dayStats(E,addDays(today,-i),fx));
+ const s30i=days30.reduce((a,d)=>a+d.in,0),s30o=days30.reduce((a,d)=>a+d.out,0),s30=s30i-s30o;
+ $('c30').innerHTML=`30 kunda: kirim <b>${short(s30i)}</b>, chiqim <b>${short(s30o)}</b>, sof foyda <b class="${s30<0?'neg':'pos'}">${money(s30)}</b>`;
+ const dset=new Set(E.map(e=>e.date));
+ $('ctrows').innerHTML=[...days30].reverse().map(d=>!dset.has(d.date)?`<tr><td class="l">${dayLabel(d.date)}</td><td colspan="3" style="color:var(--mut)">hali kiritilmagan</td></tr>`:`<tr data-d="${d.date}" tabindex="0" title="Batafsil"><td class="l">${dayLabel(d.date)}</td><td>${dual(d.in)}</td><td>${dual(d.out)}</td><td class="${d.in-d.out<0?'neg':'pos'}">${dual(d.in-d.out)}</td></tr>`).join('');
+
+ $('empty').hidden=E.length>0;
+}
+
+/* ---------- Kun boʻyicha kirim / chiqim oynasi ---------- */
+// types: ['in'], ['out'] yoki ikkalasi (jadvaldagi kun bosilganda)
+function openDay(types,date,L=E,fx=FX){
+ if(!fx)return;
+ date=date||iso(new Date());
+ const T=dayStats(L,date,fx),TL=L.filter(e=>e.date===date),both=types.length>1,net=T.in-T.out;
+ const isToday=date===iso(new Date());
+ const rowsOf=type=>{
+  const isIn=type==='in';
+  const r=TL.filter(e=>e.type===type&&!isFixed(e)).sort((a,b)=>b.amount-a.amount).map(e=>{
+   const u=(CAT[e.cat]||{}).unit||'',d=[];
+   if(e.qty)d.push(fq(e.qty)+(u?' '+u:'')+' × '+fmt(e.amount/e.qty)+' soʻm');
+   if(e.note)d.push(esc(e.note));
+   return `<div class="md-r"><b>${esc(catName(e.cat))}</b><span>${d.join(' · ')||''}</span><div class="a ${isIn?'pos':''}">${isIn?'+':'−'}${fmt(e.amount)}</div></div>`;
+  });
+  if(!isIn&&T.fix)r.push(`<div class="md-r"><b>Oylik chiqimlar ulushi</b><span>oylik toʻlovlarning bir kunlik qismi</span><div class="a">−${fmt(T.fix)}</div></div>`);
+  const body=r.join('')||`<div class="empty">${isIn?'Kirim':'Chiqim'} kiritilmagan</div>`;
+  return both?`<div class="md-s"><span><i class="dot d-${type}"></i>${isIn?'Kirim':'Chiqim'}</span><b>${money(isIn?T.in:T.out)}</b></div>`+body:body;
+ };
+ if(both){
+  $('dlgT').textContent=dayFull(date)+' · sof foyda';
+  $('dlgTot').innerHTML=`<span class="${net<0?'neg':'pos'}">${money(net)}</span>`;
+ }else{
+  const isIn=types[0]==='in';
+  $('dlgT').textContent=(isToday?'Bugungi ':'')+(isIn?(isToday?'kirim':'Kirim'):(isToday?'chiqim':'Chiqim'))+' · '+dayFull(date);
+  $('dlgTot').innerHTML=`<span class="${isIn?'pos':''}">${money(isIn?T.in:T.out)}</span>`;
+ }
+ $('dlgB').innerHTML=types.map(rowsOf).join('');
+ $('dlgF').hidden=both;
+ $('dlgF').innerHTML=`<span>${isToday?'Bugungi sof foyda':'Sof foyda'}</span><b class="${net<0?'neg':'pos'}">${money(net)}</b>`;
+ $('dlg').showModal();
+}
+$('ctrows').addEventListener('click',e=>{const r=e.target.closest('tr[data-d]');if(r)openDay(['in','out'],r.dataset.d)});
+$('ctrows').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-d]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDay(['in','out'],r.dataset.d)}});
+const openKpi=t=>t==='egg'?openEggs():openDay([t],SD);
+$('kpis').addEventListener('click',e=>{const k=e.target.closest('[data-dlg]');if(k)openKpi(k.dataset.dlg)});
+$('kpis').addEventListener('keydown',e=>{const k=e.target.closest('[data-dlg]');if(k&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openKpi(k.dataset.dlg)}});
+// Shu oy sotilgan tuxum: oddiy va siniq tuxum alohida (klitka, summa)
+function openEggs(){
+ const now=new Date(),mk=ym(iso(now)),L=E.filter(e=>ym(e.date)===mk&&(e.cat==='tuxum'||e.cat==='siniq'));
+ const sum=(c,f)=>L.reduce((a,e)=>a+(e.cat===c?f(e):0),0);
+ const row=c=>{const q=sum(c,e=>e.qty||0),a=sum(c,e=>e.amount);
+  return `<div class="md-r"><b>${c==='siniq'?'Siniq tuxum':'Oddiy tuxum'}</b><span>${q?'1 klitka oʻrtacha '+fmt(a/q)+' soʻm · '+money(a):'sotilmagan'}</span><div class="a">${fmt(q)} klitka</div></div>`};
+ const sk=sum('siniq',e=>e.qty||0),tot=sum('tuxum',e=>e.qty||0)+sk;
+ $('dlgT').textContent='Shu oy sotilgan tuxum · '+MO[now.getMonth()]+' 1–'+now.getDate();
+ $('dlgTot').innerHTML=fmt(tot)+' klitka';
+ $('dlgB').innerHTML=row('tuxum')+row('siniq');
+ $('dlgF').hidden=false;
+ $('dlgF').innerHTML=`<span>Jami tuxum sotuvidan</span><b class="pos">${money(sum('tuxum',e=>e.amount)+sum('siniq',e=>e.amount))}</b>`;
+ $('dlg').showModal();
+}
+$('dlgX').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+/* ---------- Tovuqlar va tuxum yigʻimi: istalgan kun ---------- */
+const sumArr=a=>(a||[]).reduce((s,v)=>s+(v||0),0);
+function layDays(){return LAY?LAY.recs.map(r=>({...layDay(r),dead:r.dead?sumArr(r.dead):null,broken:r.broken?sumArr(r.broken):null,trays:r.trays?r.eggs.reduce((s,v,i)=>s+(v==null?0:r.trays[i]??Math.floor(v/30)),0):null})).filter(d=>d.hens):[]}
+let LD=[],li=-1;
+function layInit(){
+ const cur=LD[li]&&LD[li].date,pick=$('layCard').querySelector('.daypick');
+ LD=layDays();
+ if(!LD.length){$('ltiles').innerHTML='<div class="empty wide">Hali kiritilmagan</div>';pick.hidden=true;return}
+ pick.hidden=false;
+ const today=iso(new Date());
+ $('lday').innerHTML=LD.map((d,i)=>`<option value="${i}">${d.date===today?'Bugun':dayLabel(d.date)}</option>`).reverse().join('');
+ const keep=LD.findIndex(d=>d.date===cur);
+ layShow(keep>=0?keep:LD.length-1);
+}
+// 3-sex tovuqlari tugʻilgan kun (demo: bugun 420 kunlik)
+const HENS3_BORN=addDays(iso(new Date()),-420);
+const ageStr=(born,d)=>{const n=Math.round((parseISO(d)-parseISO(born))/864e5);return Math.floor(n/30.44)+' oylik · '+fmt(n)+' kun'};
+function layShow(i){
+ li=i;const d=LD[i],nf=(v,u)=>v==null?'—<small>kiritilmagan</small>':fmt(v)+`<small>${u}</small>`;
+ $('lAge').textContent=ageStr(HENS3_BORN,d.date);
+ $('lday').value=i;$('lprev').disabled=i<=0;$('lnext').disabled=i>=LD.length-1;
+ $('lnote').hidden=!(i===LD.length-1&&d.date!==iso(new Date()));
+ $('lnote').textContent=`Bugungi maʼlumot hali kiritilmagan — oxirgi kiritilgan kun: ${dayFull(d.date)}`;
+ $('ltiles').innerHTML=
+  tile('Tovuqlar soni',fmt(d.hens)+'<small>bosh</small>')+
+  tile('Oʻlgan tovuqlar',nf(d.dead,'bosh'),d.dead?'bad':'')+
+  tile('Olingan tuxum',fmt(d.eggs)+'<small>dona</small>')+
+  tile('Siniq tuxum',nf(d.broken,'klitka'))+
+  tile('Chiqqan klitka',(d.trays!=null?fmt(d.trays):fq(d.eggs/30))+'<small>klitka</small>')+
+  tile('Tuxum berish',pctStr(d.pct),'hl');
+ // Yigʻim sahifasida kiritilgan: shu kuni kimga necha klitka ketdi
+ const sl=SALES.find(x=>x.date===d.date),it=sl?Object.entries(sl.items).sort((a,b)=>b[1]-a[1]):[],rt=(sl&&sl.retail)||[];
+ const trays=d.trays!=null?d.trays:Math.floor(d.eggs/30),sold=it.reduce((a,[,v])=>a+v,0);
+ // Qoldi boʻlmaydi: chiqqan − optom − siniq = maydalab; kimga yozilmagani alohida koʻrsatiladi
+ const br=d.broken||0,may=trays-sold-br,q=k=>rt.filter(r=>r.kind===k).reduce((a,r)=>a+r.q,0),nb=may-q('tuxum'),ns=br-q('siniq');
+ const cn=id=>((CT&&CT.contacts.find(c=>c.id===id))||{}).name||id;
+ const PN={oylik:'oyligidan',qarz:'qarzga'};
+ $('lsale').hidden=!it.length&&!rt.length;
+ $('lsale').innerHTML=it.length||rt.length?`<h3>Kimga ketdi</h3><div class="ls">${it.length?`<span class="t">Optom — ${it.map(([k,v])=>esc(cn(k))+(it.length>1?' '+fmt(v):'')).join(', ')}<b>${fmt(sold)}</b></span>`:''}<span>Maydalab<b class="${may<0?'neg':''}">${fmt(may)}</b></span><span>Siniq<b>${fmt(br)}</b></span></div>`+
+  `<h3 style="margin-top:12px">Maydalab sotilgan</h3><div class="ls">${rt.map(r=>`<span>${esc(r.who)}${r.kind==='siniq'?' · siniq':''}${PN[r.pay]?' · '+PN[r.pay]:''}<b>${fmt(r.q)}</b></span>`).join('')}${nb>0?`<span class="meta">kimga yozilmagan<b>${fmt(nb)}</b></span>`:''}${ns>0?`<span class="meta">siniq, kimga yozilmagan<b>${fmt(ns)}</b></span>`:''}</div>`:'';
+}
+$('lday').onchange=()=>layShow(+$('lday').value);
+$('lprev').onclick=()=>li>0&&layShow(li-1);
+$('lnext').onclick=()=>li<LD.length-1&&layShow(li+1);
+
+/* ---------- 30 kunlik trend: tuxum berish (chiziq) va oʻlim (ustun) — ikki alohida grafik ---------- */
+// pts: [{date, v, ...}], v = null boʻlsa shu kun kiritilmagan. o: {bar, ax(v), tip(p)}
+function miniChart(box,pts,o){
+ const vs=pts.map(p=>p.v).filter(v=>v!=null);
+ if(!vs.length){box.innerHTML='<div class="empty">Maʼlumot yoʻq</div>';return}
+ const W=Math.max(260,box.clientWidth),H=180,L=40,R=8,T=10,B=24;
+ let lo=o.bar?0:Math.min(...vs),hi=Math.max(...vs);
+ if(!o.bar){const p=Math.max(1,(hi-lo)*.2);lo-=p;hi+=p}
+ const step=niceStep(Math.max(hi-lo,1)/4);lo=Math.floor(lo/step)*step;hi=Math.max(Math.ceil(hi/step)*step,lo+step);
+ const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),cw=(W-L-R)/pts.length,cx=i=>L+cw*i+cw/2;
+ let s='';
+ for(let i=0,ng=Math.round((hi-lo)/step);i<=ng;i++){const v=lo+i*step;s+=`<line class="grid-l" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${o.ax(v)}</text>`}
+ const every=Math.ceil(pts.length/Math.floor((W-L)/48));
+ pts.forEach((p,i)=>{if((pts.length-1-i)%every===0){const d=parseISO(p.date);s+=`<text class="ax" x="${cx(i)}" y="${H-7}" text-anchor="middle">${d.getDate()} ${MOS[d.getMonth()]}</text>`}});
+ // Kiritilmagan kunlarda chiziq uziladi
+ const path=k=>{let d='',pen=false;pts.forEach((p,i)=>{if(p[k]==null){pen=false;return}d+=(pen?'L':'M')+cx(i)+','+y(p[k]);pen=true});return d};
+ if(o.bar){
+  const bw=Math.max(2,Math.min(14,cw-3));
+  pts.forEach((p,i)=>{if(!p.v)return;const x=cx(i)-bw/2,yy=y(p.v),r=Math.min(4,bw/2,y(0)-yy);
+   s+=`<path class="br${o.avg?' lt':''}" d="M${x},${y(0)}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+bw-r}Q${x+bw},${yy} ${x+bw},${yy+r}V${y(0)}Z"/>`});
+ }else s+=`<path class="ln${o.avg?' thin':''}" d="${path('v')}"/>`;
+ // 7 kunlik oʻrtacha — qalin chiziq (kunlik sakrashlar orasidan asosiy yoʻnalish)
+ if(o.avg)s+=`<path class="av${o.bar?' d':''}" d="${path('a')}"/>`;
+ if(!o.bar){const k=o.avg?'a':'v',li=pts.map(p=>p[k]!=null).lastIndexOf(true);if(li>=0)s+=`<circle class="pt" cx="${cx(li)}" cy="${y(pts[li][k])}" r="4.5"/>`}
+ pts.forEach((p,i)=>{s+=`<rect class="hit" data-i="${i}" x="${L+cw*i}" y="${T}" width="${cw}" height="${H-T-B}" rx="3"/>`});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${s}</svg><div class="tip" hidden></div>`;
+ const tip=box.querySelector('.tip'),svg=box.querySelector('svg');let on=null;
+ const show=el=>{
+  if(on)on.classList.remove('on');on=el;el.classList.add('on');
+  const p=pts[+el.dataset.i];tip.innerHTML=`<b>${dayLabel(p.date)}</b>`+(p.v==null?'<div><span>kiritilmagan</span></div>':o.tip(p));tip.hidden=false;
+  const k=svg.getBoundingClientRect().width/W,half=tip.offsetWidth/2;
+  tip.style.left=Math.min(box.clientWidth-half,Math.max(half,cx(+el.dataset.i)*k))+'px';
+  tip.style.top=Math.max(tip.offsetHeight+4,(p.v==null?T:y(p.v))*k-8)+'px';
+ };
+ box.querySelectorAll('.hit').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('click',()=>show(el))});
+ svg.addEventListener('mouseleave',()=>{tip.hidden=true;if(on)on.classList.remove('on')});
+}
+/* ---------- Yem ombori: eng muhimi (batafsil /ombor da) ---------- */
+// Dashboard: yem chiqimi kunlar boʻyicha (tuxum yigʻimi kartasi kabi ‹ kun ›) va shu oy omborga kelgan yem (→ /ombor#kelgan)
+let OD=[],oi=-1;
+function omborInit(){
+ if(!ST||!ST.cfg){$('omCard').hidden=true;return}
+ const today=iso(new Date()),cur=OD[oi];
+ // Chiqim kiritilgan kunlar (eskidan yangiga)
+ OD=[...new Set((ST.outs||[]).map(o=>o.date).filter(d=>d<=today))].sort();
+ $('omCard').querySelector('.daypick').hidden=!OD.length;
+ $('omDay').innerHTML=OD.map((d,i)=>`<option value="${i}">${d===today?'Bugun':dayLabel(d)}</option>`).reverse().join('');
+ const keep=OD.indexOf(cur);
+ omShow(keep>=0?keep:OD.length-1);
+ $('omCard').hidden=false;
+}
+function omShow(i){
+ oi=i;const today=iso(new Date()),cfg=ST.cfg,pr=id=>(cfg.items.find(x=>x.id===id)||{}).price||0,od=OD[i];
+ const O=od?(ST.outs||[]).filter(o=>o.date===od):[],tk=O.reduce((a,o)=>a+outKg(o),0),ts=O.reduce((a,o)=>a+outSum(o,cfg),0);
+ const mk=ym(today),R=(ST.recs||[]).filter(r=>ym(r.date)===mk&&r.date<=today);
+ const rkg=R.reduce((a,r)=>a+r.kg,0),rsum=R.reduce((a,r)=>a+inSum(r,cfg),0),est=R.some(r=>r.price==null);
+ if(od){$('omDay').value=i;$('omPrev').disabled=i<=0;$('omNext').disabled=i>=OD.length-1}
+ $('omNote').hidden=!(od&&i===OD.length-1&&od!==today);
+ $('omNote').textContent=od?`Bugungi yem chiqimi hali kiritilmagan — oxirgi kiritilgan kun: ${dayFull(od)}`:'';
+ const link=(l,v)=>`<a class="tile" href="/ombor#kelgan" title="Omborga kelgan yem — batafsil"><span>${l} <span class="go">→</span></span><b>${v}</b></a>`;
+ $('omTiles').innerHTML=
+  tile('Chiqarilgan yem',O.length?fmt(tk)+'<small>kg</small>':'<small style="margin:0">kiritilmagan</small>')+
+  tile('Chiqarilgan yem qiymati',O.length?short(ts)+'<small>soʻm</small>':'—','hl')+
+  link('Shu oy kelgan yem',fmt(rkg)+'<small>kg</small>')+
+  link('Kelgan yem summasi',(est?'~':'')+short(rsum)+'<small>soʻm</small>');
+ $('omOutD').hidden=!O.length;
+ $('omOutRows').innerHTML=O.map(o=>(O.length>1?`<tr class="grp"><td class="l">${GRP[o.grp]}ga</td><td>${fmt(outKg(o))}</td><td></td><td>${fmt(outSum(o,cfg))}</td></tr>`:'')+
+  stockItems(cfg).filter(x=>o.items[x.id]).map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${fq(o.items[x.id])}</td><td>${fmt(pr(x.id))}</td><td>${fmt(o.items[x.id]*pr(x.id))}</td></tr>`).join('')).join('');
+ $('omOutFoot').innerHTML=O.length?`<tr><td class="l">Jami</td><td>${fmt(tk)}</td><td>${tk?fmt(ts/tk)+'<span style="display:block;font-size:11px;font-weight:500;color:var(--mut)">oʻrtacha, 1 kg</span>':''}</td><td>${fmt(ts)}</td></tr>`:'';
+}
+$('omDay').onchange=()=>omShow(+$('omDay').value);
+$('omPrev').onclick=()=>oi>0&&omShow(oi-1);
+$('omNext').onclick=()=>oi<OD.length-1&&omShow(oi+1);
+/* ---------- Kassa: naqd pul (batafsil /kassa da) ---------- */
+// Pul holati qatori: kassa (bugungi kirdi/chiqdi bilan) va qarzlar
+function kassaInit(){
+ const box=$('mKas').closest('.mt');
+ if(!KS||!CT){box.hidden=true;return}
+ const today=iso(new Date()),L=kassaLedger(KS,E,CT);
+ const T=L.rows.filter(r=>r.date===today),ti=T.reduce((a,r)=>a+Math.max(0,r.amount),0),to=T.reduce((a,r)=>a+Math.max(0,-r.amount),0);
+ $('mKas').innerHTML=short(L.total)+'<small>soʻm</small>';box.classList.toggle('bad',L.total<0);
+ $('mKasT').textContent=ti||to?'bugun +'+short(ti)+' · −'+short(to):'bugun harakat yoʻq';
+ box.hidden=false;$('money').hidden=false;
+}
+/* ---------- Qarzlar: yetkazuvchilarga va xaridorlardan (batafsil /hamkorlar da) ---------- */
+function qarzInit(){
+ if(!CT||!ST||!CT.contacts.length){$('mDue').closest('.mt').hidden=$('mOwe').closest('.mt').hidden=true;return}
+ const all=CT.contacts.map(c=>({c,l:ledger(c,E,ST.recs,CT.pays,ST.cfg)}));
+ const part=k=>all.filter(x=>x.c.kind===k).sort((a,b)=>b.l.debt-a.l.debt),S=part('supplier'),B=part('buyer');
+ const sum=A=>A.reduce((a,x)=>a+x.l.debt,0),owe=sum(S),due=sum(B);
+ // Ostida eng katta ikki qarzdor / qarz beruvchi
+ const top=A=>A.filter(x=>x.l.debt>0).slice(0,2).map(x=>x.c.name+' '+short(x.l.debt)).join(', ');
+ $('mDue').innerHTML=short(due)+'<small>soʻm</small>';$('mDueT').textContent=top(B)||'qarz yoʻq';
+ $('mOwe').innerHTML=short(owe)+'<small>soʻm</small>';$('mOweT').textContent=top(S)||'qarz yoʻq';
+ $('mOwe').closest('.mt').classList.toggle('bad',owe>0);
+ $('money').hidden=false;
+}
+function trendInit(){
+ const today=iso(new Date()),by={};for(const d of LD)by[d.date]=d;
+ const pts=[];for(let i=29;i>=0;i--){const dt=addDays(today,-i),d=by[dt];pts.push({date:dt,d})}
+ // Bugun hali kiritilmagan boʻlsa, grafik kechagi kun bilan tugaydi
+ if(!pts[29].d)pts.pop();
+ // 7 kunlik oʻrtacha: shu kun va oldingi 6 kun (kiritilgan kunlar boʻyicha). Tuxum berish — jami tuxum ÷ jami tovuq
+ const win=(dt,n=7)=>{const R=[];for(let k=0;k<n;k++){const d=by[addDays(dt,-k)];if(d)R.push(d)}return R};
+ const avgPct=R=>{const h=R.reduce((a,d)=>a+d.hens,0);return h?R.reduce((a,d)=>a+d.eggs,0)/h*100:null};
+ const avgDead=R=>{const X=R.filter(d=>d.dead!=null);return X.length?X.reduce((a,d)=>a+d.dead,0)/X.length:null};
+ for(const p of pts){const R=p.d?win(p.date):[];p.ap=R.length>=3?avgPct(R):null;p.ad=R.length>=3?avgDead(R):null}
+ const tip=(l,v)=>`<div><span>${l}</span>${v}</div>`;
+ miniChart($('cPct'),pts.map(p=>({...p,v:p.d?p.d.pct:null,a:p.ap})),{avg:1,label:'Tuxum berish foizi, oxirgi 30 kun',ax:v=>fmt(v)+'%',
+  tip:p=>tip('Tuxum berish','<strong>'+pctStr(p.v)+'</strong>')+(p.a!=null?tip('7 kunlik oʻrtacha',pctStr(p.a)):'')+tip('Olingan tuxum',fmt(p.d.eggs))+tip('Tovuqlar',fmt(p.d.hens))});
+ miniChart($('cDead'),pts.map(p=>({...p,v:p.d?p.d.dead:null,a:p.ad})),{bar:1,avg:1,label:'Kunlik oʻlgan tovuqlar, oxirgi 30 kun',ax:v=>fmt(v),
+  tip:p=>tip('Oʻlgan','<strong>'+fmt(p.v)+' bosh</strong>')+(p.a!=null?tip('7 kunlik oʻrtacha',fq(Math.round(p.a*10)/10)):'')+tip('Tovuqlar',fmt(p.d.hens))+tip('Ulushi',(p.v/p.d.hens*100).toFixed(2).replace('.',',')+'%')});
+ document.querySelectorAll('#trendCard .lg').forEach(x=>x.remove());
+ $('cPct').insertAdjacentHTML('afterend','<div class="lg"><span><i></i>kunlik</span><span><i class="b"></i>7 kunlik oʻrtacha</span></div>');
+ $('cDead').insertAdjacentHTML('afterend','<div class="lg"><span><i class="c"></i>kunlik</span><span><i class="b r"></i>7 kunlik oʻrtacha</span></div>');
+ // Xulosa: oxirgi 7 kun va undan oldingi 7 kun (oxirgi kiritilgan kungacha)
+ const lastD=LD.length?LD[LD.length-1].date:null;
+ if(lastD){
+  const A=win(lastD),P=win(addDays(lastD,-7)),pa=avgPct(A),pp=avgPct(P);
+  const dA=A.reduce((a,d)=>a+(d.dead||0),0),dP=P.reduce((a,d)=>a+(d.dead||0),0);
+  // Oldingi hafta qiymati yonida: tuxum berish oshsa — yashil, oʻlim kamaysa — yashil
+  const ar=(a,b)=>a>b?'▲':a<b?'▼':'';
+  $('tSum').innerHTML=`<div><small>Tuxum berish · 7 kunlik oʻrtacha</small><b>${pctStr(pa)}</b>${pp!=null?`<span class="${pa>=pp?'up':'dn'}">${ar(pa,pp)} oldingi hafta ${pctStr(pp)}</span>`:''}</div>`+
+   `<div><small>Oʻlim · oxirgi 7 kun</small><b>${fmt(dA)}<em>bosh</em></b>${dP?`<span class="${dA<=dP?'up':'dn'}">${ar(dA,dP)} oldingi hafta ${fmt(dP)}</span>`:''}</div>`;
+ }else $('tSum').innerHTML='';
+ const W=pts.filter(p=>p.d),last=W[W.length-1];
+ $('tPct').textContent=last?pctStr(last.d.pct):'';
+ $('tDead').textContent=last&&last.d.dead!=null?fmt(last.d.dead):'';
+ const dead=W.reduce((a,p)=>a+(p.d.dead||0),0),h0=W.length?W[0].d.hens:0;
+ $('tNote').innerHTML=W.length?`${W.length} kunda <b>${fmt(dead)}</b> bosh oʻldi — kuniga oʻrtacha ${fq(dead/W.length)}, podaning <b>${(dead/h0*100).toFixed(1).replace('.',',')}%</b> (${dayLabel(W[0].date)}dagi ${fmt(h0)} boshdan).`:'';
+}
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(LD.length)trendInit()},200)});
+
+/* ---------- 1-sex: joʻja partiyasi (alohida hisob; batafsil /joja da) ---------- */
+// Raqamlar /joja sahifasi bilan bir xil: tirik = kelgan − oʻlgan, 1 joʻja tannarxi = jami xarajat ÷ tirik
+async function jojaInit(){
+ let L,D;try{[L,D]=await Promise.all([getJSON('/api/joja'),getJSON('/api/joja/dead')])}catch(e){return}
+ const J=L.filter(e=>e.cat==='joja'),n=J.reduce((a,e)=>a+(e.qty||0),0);if(!n){$('jCard').hidden=true;return}
+ const dead=D.reduce((a,d)=>a+d.dead,0),alive=n-dead,tot=L.reduce((a,e)=>a+e.amount,0),arr=J.map(e=>e.date).sort()[0],today=iso(new Date());
+ const days=Math.round((parseISO(today)-parseISO(arr))/864e5)+1;
+ $('jAge').textContent=days+' kunlik · '+dayLabel(arr)+'da kelgan';
+ $('jTiles').innerHTML=tile('Tirik',fmt(alive)+'<small>bosh</small>')+tile('Oʻlgan',fmt(dead)+`<small>${(dead/n*100).toFixed(2).replace('.',',')}%</small>`,dead?'bad':'')+
+  tile('Jami xarajat',short(tot)+'<small>soʻm</small>')+tile('1 joʻja tannarxi',fmt(tot/alive)+'<small>soʻm</small>','hl');
+ $('jCard').hidden=false;
+}
+
+/* ---------- Oylik hisobot: oylar taqqoslanadi (har qator — bitta oy) ---------- */
+// Joriy oy tepadagi karta bilan bir xil hisoblanadi (bugungacha, oylik chiqim — kirimi bor kunlar ulushi), tugagan oylar — toʻliq.
+let RA=null,RS={};
+const monthTitle=m=>{const s=monthName(m);return s[0].toUpperCase()+s.slice(1)+' '+m.slice(0,4)};
+async function repInit(){
+ const today=iso(new Date()),cur=ym(today);
+ const dates=[...E.map(e=>e.date),...(LAY?LAY.recs.map(r=>r.date):[])];
+ const first=dates.length?ym(dates.reduce((a,b)=>a<b?a:b)):cur;
+ try{if(!RA||RA.from>first+'-01')RA={from:first+'-01',L:await getEntries(first+'-01',today)}}
+ catch(e){$('rmRows').innerHTML=`<tr><td colspan="7" class="empty neg">${esc(e.message)}</td></tr>`;return}
+ const L=RA.L,fx=fixedCosts(L,today),LY=layDays();
+ const M=[];for(let m=cur;M.length<24;m=prevYm(m)){M.push(m);if(m<=first)break}
+ RS={};
+ for(const m of M){
+  const done=m<cur,n=done?daysIn(m):+today.slice(8),P=periodStats(L,m,n,fx,done);
+  const kl=P.L.reduce((a,e)=>a+(e.type==='in'&&(e.cat==='tuxum'||e.cat==='siniq')?e.qty||0:0),0);
+  const D=LY.filter(d=>ym(d.date)===m),eggs=D.reduce((a,d)=>a+d.eggs,0),hens=D.reduce((a,d)=>a+d.hens,0),dead=D.reduce((a,d)=>a+(d.dead||0),0);
+  RS[m]={m,done,n,P,kl,eggs,pct:hens?eggs/hens*100:null,dead,lastHens:D.length?D[D.length-1].hens:null,lays:D.length};
+ }
+ $('rmRows').innerHTML=M.map(m=>{const r=RS[m],net=r.P.in-r.P.out;
+  return `<tr data-m="${m}" tabindex="0" title="Batafsil"><td class="l">${m.slice(0,4)===cur.slice(0,4)?monthTitle(m).slice(0,-5):monthTitle(m)}${r.done?'':`<span style="display:block;font-size:12px;color:var(--mut)">1–${r.n} kun</span>`}</td><td>${r.P.in?short(r.P.in):'—'}</td><td>${r.P.out?short(r.P.out):'—'}</td><td class="${net<0?'neg':'pos'}"><b>${r.P.in||r.P.out?short(net):'—'}</b></td><td class="dsk">${r.kl?fmt(r.kl):'—'}</td><td class="dsk">${pctStr(r.pct)}</td><td class="dsk">${r.lays?fmt(r.dead):'—'}</td></tr>`}).join('');
+}
+// Bitta oy: kirim va chiqim turlari boʻyicha, tuxum va tovuqlar — roʻyxat koʻrinishida
+function repMonth(m){
+ const r=RS[m];if(!r)return;
+ const P=r.P,net=P.in-P.out,row=(b,sp,a,cls='')=>`<div class="md-r"><b>${b}</b><span>${sp||''}</span><div class="a ${cls}">${a}</div></div>`;
+ const q=c=>P.L.reduce((a,e)=>a+(e.type==='in'&&e.cat===c?e.qty||0:0),0);
+ let h=`<div class="md-s"><span><i class="dot d-in"></i>Kirim</span><b>${money(P.in)}</b></div>`;
+ h+=Object.entries(P.inCats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{const k=q(c),u=(CAT[c]||{}).unit;return row(esc(catName(c)),k&&u?fmt(k)+' '+u+' · oʻrtacha '+fmt(v/k)+' soʻm':'',fmt(v),'pos')}).join('')||row('Kirim yoʻq','','—');
+ h+=`<div class="md-s"><span><i class="dot d-out"></i>Chiqim</span><b>${money(P.out)}</b></div>`;
+ h+=Object.entries(P.outCats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>row(esc(catName(c)),MONTHLY.has(c)?(r.done?'oylik toʻlov':'oylik toʻlovning shu kungacha ulushi'):'',fmt(v))).join('')||row('Chiqim yoʻq','','—');
+ if(r.lays)h+=`<div class="md-s"><span>Tovuqlar va tuxum</span><b>${r.lays} kun</b></div>`+
+  row('Olingan tuxum',fmt(r.eggs/30)+' klitka',fmt(r.eggs)+' dona')+row('Sotilgan tuxum','oddiy '+fmt(q('tuxum'))+' · siniq '+fmt(q('siniq')),fmt(r.kl)+' klitka')+
+  row('Tuxum berish','oʻrtacha',pctStr(r.pct))+row('Oʻlgan tovuqlar',r.lastHens?'oy oxirida '+fmt(r.lastHens)+' bosh':'',fmt(r.dead)+' bosh',r.dead?'neg':'');
+ $('dlgT').textContent=monthTitle(m)+(r.done?'':' · 1–'+r.n+', davom etmoqda')+' — sof foyda';
+ $('dlgTot').innerHTML=`<span class="${net<0?'neg':'pos'}">${money(net)}</span>`;
+ $('dlgB').innerHTML=h;$('dlgF').hidden=true;
+ $('dlg').showModal();$('dlgB').scrollTop=0;
+}
+$('rmRows').addEventListener('click',e=>{const t=e.target.closest('tr[data-m]');if(t)repMonth(t.dataset.m)});
+$('rmRows').addEventListener('keydown',e=>{const t=e.target.closest('tr[data-m]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();repMonth(t.dataset.m)}});
+
+async function load(){
+ const now=new Date(),today=iso(now);
+ // 3 oy oldindan: oʻtgan oy ish haqi keyingi oyda toʻlanishi va taxminiy summa uchun
+ // Qarzlar 1-dekabrdan hisoblanadi (xaridorlar) — shuning uchun yozuvlar kamida shu sanadan yuklanadi
+ const from=[iso(new Date(now.getFullYear(),now.getMonth()-3,1)),addDays(iso(now),-151)].sort()[0];
+ try{
+  const [e,l,st,ct,sa,ks]=await Promise.all([getEntries(from,today),getLay(addDays(today,-730),today).catch(()=>null),getStock().catch(()=>null),getContacts().catch(()=>null),getJSON(`/api/sales?from=${addDays(today,-60)}&to=${today}`).catch(()=>null),getKassa().catch(()=>null)]);
+  E=e;LAY=l;ST=st;CT=ct;KS=ks;SALES=(sa&&sa.sales)||[];EFROM=from;actual();layInit();omborInit();kassaInit();qarzInit();trendInit();repInit();
+  jojaInit();
+  $('err').hidden=true;
+ }catch(err){$('err').textContent='Maʼlumotni yuklab boʻlmadi: '+err.message;$('err').hidden=false}
+}
+onFresh(load);load();setInterval(load,60000);
+// Kirishni qayd qilish (sana, qurilma, shahar) — sahifa ochilganda bir marta
+// Oldindan yuklangan (prerender) sahifada — faqat haqiqatan ochilganda qayd qilinadi
+const logVisit=()=>{try{fetch('/api/visit',{method:'POST',keepalive:true}).catch(()=>{})}catch(e){}};
+if(document.prerendering)document.addEventListener('prerenderingchange',logVisit,{once:true});else logVisit();
+</script>
+</body>
+</html>
